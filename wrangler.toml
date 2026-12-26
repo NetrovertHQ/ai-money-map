@@ -1,0 +1,13 @@
+# AI Money Map static site. Reference config for the existing static Worker.
+# Live architecture verified 2026-12-24: static Worker "aimoneymap" serves
+# aimoneymap.netroverthq.com, separate Worker "aimoneymap-api" serves /api/*.
+# Deploying this bundle must not overwrite the aimoneymap-api Worker or its route.
+name = "aimoneymap"
+compatibility_date = "2026-12-24"
+
+[assets]
+directory = "./"
+
+[[routes]]
+pattern = "aimoneymap.netroverthq.com"
+custom_domain = true

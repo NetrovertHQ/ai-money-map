@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+<head><script async src="https://www.googletagmanager.com/gtag/js?id=G-TKZ4FK3T4Y"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-TKZ4FK3T4Y");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>AI Money Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efeafd; --surface:#ffffff; --surface2:#f6f2ff; --ink:#160b2e; --muted:#5d5178;
+  --line:#ddd2f5; --violet:#7c3aed; --violet-deep:#4c1d95; --cyan:#0891b2; --cyan-bright:#22d3ee;
+  --orange:#ea580c; --orange-bright:#ff7a1a; --panel:#0d0620; --panel2:#170b36; --panel-ink:#f4efff;
+  --panel-muted:#b7a8dd; --good:#059669; --shadow:0 24px 60px rgba(76,29,149,.16);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#08040f;--surface:#130a2a;--surface2:#1a0f38;--ink:#f4efff;--muted:#b7a8dd;--line:#2e1c5c;--cyan:#22d3ee;--orange:#ff7a1a;--shadow:0 24px 60px rgba(0,0,0,.5)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{font:inherit}
+button{min-height:44px;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0 8px}
+.brand{font-family:"IBM Plex Mono",monospace;font-weight:600;letter-spacing:.14em;font-size:.78rem;text-transform:uppercase}
+.brand b{color:var(--orange)}
+.byline{font-size:.85rem;color:var(--muted);text-decoration:none;padding:10px 0}
+.byline strong{color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start;padding:26px 0 54px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(2.6rem,6vw,4.6rem);line-height:.98;letter-spacing:-.02em;margin:10px 0 18px}
+h1 .hl{color:var(--violet);position:relative;white-space:nowrap}
+h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.14em;background:var(--orange-bright);border-radius:99px;opacity:.85;z-index:-1}
+.lede{font-size:1.12rem;color:var(--muted);max-width:34rem;margin:0 0 22px}
+.lede strong{color:var(--ink)}
+.route-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.route-chips span{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.04em;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 12px;color:var(--muted)}
+.route-chips span.on{border-color:var(--orange);color:var(--orange);font-weight:600}
+/* wizard */
+.wizard{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:24px;margin-top:18px}
+.wiz-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.wiz-step-label{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dots{display:flex;gap:6px}
+.dots i{width:26px;height:6px;border-radius:99px;background:var(--line);display:block;transition:background .3s}
+.dots i.on{background:var(--orange-bright)}
+.wizard h2{font-family:"Bricolage Grotesque",sans-serif;font-size:1.55rem;margin:4px 0 4px;letter-spacing:-.01em}
+.wiz-sub{color:var(--muted);font-size:.94rem;margin:0 0 18px}
+.field-label{font-weight:700;font-size:.86rem;margin:18px 0 9px;display:block}
+.field-label:first-of-type{margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:99px;padding:10px 16px;font-weight:600;font-size:.92rem;transition:all .15s}
+.pill:hover{border-color:var(--violet)}
+.pill[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.pill.orange[aria-pressed="true"]{background:var(--orange-bright);border-color:var(--orange-bright);color:#1a0b00}
+.handle-row{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:14px;background:var(--surface2);overflow:hidden}
+.handle-row:focus-within{border-color:var(--violet)}
+.handle-row .at{padding:0 4px 0 16px;font-weight:700;color:var(--muted)}
+.handle-row input{flex:1;border:0;background:transparent;color:var(--ink);padding:14px 14px 14px 2px;font-size:1rem;min-width:0;outline:none}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{text-align:left;border:1.5px solid var(--line);background:var(--surface2);border-radius:16px;padding:14px 15px;color:var(--ink);transition:all .15s;position:relative}
+.pick:hover{border-color:var(--violet)}
+.pick .t{font-weight:700;display:block;font-size:.98rem}
+.pick .d{color:var(--muted);font-size:.83rem;display:block;margin-top:2px;line-height:1.4}
+.pick[aria-pressed="true"]{border-color:var(--orange-bright);background:linear-gradient(150deg,var(--surface2),rgba(255,122,26,.14))}
+.pick[aria-pressed="true"]::after{content:"✓";position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--orange-bright);color:#1a0b00;font-weight:800;font-size:.8rem;display:grid;place-items:center}
+.wiz-nav{display:flex;gap:10px;margin-top:24px}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-weight:700;font-size:1rem;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(120deg,var(--violet),#9333ea);color:#fff;flex:1}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn-orange{background:linear-gradient(120deg,var(--orange-bright),#ffb01a);color:#241000;flex:1}
+.err{color:#dc2626;font-weight:600;font-size:.9rem;min-height:1.3em;margin:12px 0 0}
+@media (prefers-color-scheme:dark){.err{color:#fca5a5}}
+.step-panel{display:none}
+.step-panel.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* hero map preview */
+.preview{background:radial-gradient(120% 120% at 85% 0%,#2a1060 0%,var(--panel) 55%);border-radius:28px;color:var(--panel-ink);padding:26px;position:relative;overflow:hidden;box-shadow:var(--shadow);min-height:560px}
+.preview::before{content:"";position:absolute;inset:0;background:
+  repeating-radial-gradient(circle at 78% 22%,transparent 0 46px,rgba(34,211,238,.07) 46px 47px),
+  repeating-radial-gradient(circle at 12% 88%,transparent 0 60px,rgba(124,58,237,.12) 60px 61px);pointer-events:none}
+.preview .tag{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan-bright)}
+.preview h3{font-family:"Bricolage Grotesque",sans-serif;font-size:1.7rem;margin:8px 0 4px;line-height:1.1;max-width:15ch}
+.preview p{color:var(--panel-muted);margin:0;font-size:.95rem;max-width:36ch}
+.preview svg{width:100%;height:auto;display:block;margin-top:10px;position:relative}
+.node-label{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:#cfc2f2}
+.node-label.hot{fill:#ffb01a;font-weight:600}
+.pulse{animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.9}}
+.dashmove{stroke-dasharray:5 7;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.pulse,.dashmove,.step-panel.active{animation:none}html{scroll-behavior:auto}}
+.preview-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;position:relative}
+.preview-foot span{border:1px solid rgba(183,168,221,.35);border-radius:99px;padding:7px 13px;font-size:.8rem;color:var(--panel-muted)}
+.preview-foot b{color:#fff}
+/* scanning */
+.scan{display:none;background:var(--panel);color:var(--panel-ink);border-radius:28px;padding:44px 28px;text-align:center;margin:10px 0 60px;position:relative;overflow:hidden}
+.scan.show{display:block}
+.scan .ring{width:110px;height:110px;margin:0 auto 20px;border-radius:50%;border:2px solid rgba(34,211,238,.3);display:grid;place-items:center;position:relative}
+.scan .ring::before{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid transparent;border-top-color:var(--cyan-bright);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scan .ring span{font-family:"Bricolage Grotesque",sans-serif;font-size:1.6rem;font-weight:800}
+.scan h3{font-family:"Bricolage Grotesque",sans-serif;font-size:1.6rem;margin:0 0 6px}
+.scan p{color:var(--panel-muted);margin:0;font-family:"IBM Plex Mono",monospace;font-size:.86rem;min-height:1.5em}
+/* results */
+.results{display:none;padding-bottom:70px}
+.results.show{display:block;animation:fade .5s ease}
+.result-head{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;margin:6px 0 22px}
+.result-head .tag{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);font-weight:600}
+.result-head h2{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(2rem,5vw,3.2rem);line-height:1.02;margin:8px 0 10px;letter-spacing:-.02em}
+.result-head p{color:var(--muted);max-width:52ch;margin:0;font-size:1.02rem}
+.fit-badge{background:var(--panel);color:#fff;border-radius:22px;padding:18px 26px;text-align:center;box-shadow:var(--shadow)}
+.fit-badge .n{font-family:"Bricolage Grotesque",sans-serif;font-size:3rem;font-weight:800;line-height:1;color:var(--cyan-bright)}
+.fit-badge .l{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--panel-muted);margin-top:6px}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.score{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.score .l{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.score .v{font-family:"Bricolage Grotesque",sans-serif;font-size:1.7rem;font-weight:800;margin:2px 0 8px}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--cyan-bright));width:0;transition:width 1s ease}
+.score .note{font-size:.83rem;color:var(--muted);margin-top:8px}
+.map-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;align-items:stretch;margin-bottom:16px}
+.map-panel{background:radial-gradient(120% 130% at 90% 0%,#2a1060 0%,var(--panel) 58%);border-radius:26px;color:var(--panel-ink);padding:24px;position:relative;overflow:hidden}
+.map-panel h3,.rank-panel h3{font-family:"Bricolage Grotesque",sans-serif;margin:0 0 4px;font-size:1.3rem}
+.map-panel .sub{color:var(--panel-muted);font-size:.9rem;margin:0 0 8px}
+#scatter{width:100%;height:auto;display:block}
+.bubble{cursor:pointer}
+.bubble circle.core{transition:all .2s}
+.bubble:hover circle.core,.bubble.sel circle.core{stroke:#fff;stroke-width:2.5}
+.bubble text{pointer-events:none}
+.axis{font-family:"IBM Plex Mono",monospace;font-size:10.5px;fill:#8f7cc4;letter-spacing:.08em}
+.quad{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:rgba(183,168,221,.5);letter-spacing:.1em}
+.rank-panel{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:24px}
+.rank-panel .sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.rank-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface2);border:1.5px solid transparent;border-radius:16px;padding:12px 14px;margin-bottom:8px;color:var(--ink)}
+.rank-row:hover{border-color:var(--violet)}
+.rank-row.sel{border-color:var(--orange-bright)}
+.rank-row .rk{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.15rem;width:30px;height:30px;border-radius:50%;background:var(--surface);display:grid;place-items:center;flex:none;border:1px solid var(--line)}
+.rank-row.sel .rk{background:var(--orange-bright);color:#241000;border-color:var(--orange-bright)}
+.rank-row .nm{flex:1;min-width:0}
+.rank-row .nm b{display:block;font-size:.96rem;line-height:1.25}
+.rank-row .nm span{font-size:.8rem;color:var(--muted)}
+.rank-row .fit{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--violet)}
+@media (prefers-color-scheme:dark){.rank-row .fit{color:var(--cyan-bright)}}
+.detail{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:26px}
+.card .tag{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);font-weight:600}
+.card h3{font-family:"Bricolage Grotesque",sans-serif;font-size:1.65rem;margin:8px 0 8px;line-height:1.12}
+.card p{color:var(--muted);margin:0 0 14px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.fact{background:var(--surface2);border-radius:14px;padding:12px 14px}
+.fact .l{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fact .v{font-weight:700;margin-top:3px;font-size:.95rem;line-height:1.3}
+.offer{background:linear-gradient(140deg,rgba(124,58,237,.12),rgba(255,122,26,.12));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.offer b{display:block;margin-bottom:3px}
+.offer span{color:var(--muted);font-size:.94rem}
+.study{background:var(--panel);color:var(--panel-ink);border-radius:26px;padding:26px;position:relative;overflow:hidden}
+.study::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 92% 8%,transparent 0 42px,rgba(255,122,26,.09) 42px 43px);pointer-events:none}
+.study .tag{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-bright);font-weight:600;position:relative}
+.study h3{font-family:"Bricolage Grotesque",sans-serif;font-size:1.65rem;margin:8px 0 2px;position:relative}
+.study .role{color:var(--cyan-bright);font-weight:600;font-size:.94rem;position:relative}
+.study p{color:var(--panel-muted);position:relative}
+.study ul{margin:14px 0 0;padding:0;list-style:none;position:relative}
+.study li{padding:10px 0 10px 30px;position:relative;border-top:1px solid rgba(183,168,221,.22);font-size:.95rem}
+.study li::before{content:"→";position:absolute;left:2px;color:var(--orange-bright);font-weight:800}
+.journey{display:flex;align-items:center;gap:0;margin:4px 0 22px;flex-wrap:wrap}
+.jstop{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:9px 16px 9px 10px;font-weight:700;font-size:.9rem}
+.jstop i{width:26px;height:26px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;font-style:normal;font-size:.8rem;font-weight:800}
+.jstop.last i{background:var(--orange-bright);color:#241000}
+.jarrow{color:var(--muted);padding:0 8px;font-weight:800}
+.plan-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:30px 0 16px}
+.plan-head h3{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(1.7rem,4vw,2.4rem);margin:0;line-height:1.05}
+.plan-head p{color:var(--muted);margin:6px 0 0}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px;position:relative;overflow:hidden}
+.phase::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--violet),var(--cyan-bright))}
+.phase:nth-child(2)::before{background:linear-gradient(90deg,var(--cyan-bright),#34d399)}
+.phase:nth-child(3)::before{background:linear-gradient(90deg,var(--orange-bright),#ffb01a)}
+.phase .days{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.phase h4{font-family:"Bricolage Grotesque",sans-serif;font-size:1.3rem;margin:6px 0 12px}
+.phase ul{margin:0;padding:0;list-style:none}
+.phase li{padding:8px 0 8px 26px;position:relative;font-size:.94rem;border-top:1px solid var(--line)}
+.phase li:first-child{border-top:0}
+.phase li::before{content:"";position:absolute;left:2px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--orange-bright)}
+.week{margin-top:14px;background:var(--panel);color:var(--panel-ink);border-radius:26px;padding:26px}
+.week h4{font-family:"Bricolage Grotesque",sans-serif;font-size:1.4rem;margin:0 0 4px}
+.week p{color:var(--panel-muted);margin:0 0 18px;font-size:.94rem}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.day{background:var(--panel2);border:1px solid rgba(183,168,221,.25);border-radius:16px;padding:14px 13px;font-size:.86rem;line-height:1.45}
+.day .d{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan-bright);display:block;margin-bottom:7px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.actions .btn{flex:0 1 auto}
+.note-line{color:var(--muted);font-size:.86rem;margin-top:16px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+footer a{font-weight:700;color:var(--ink);text-decoration:none;padding:8px 0}
+@media (max-width:920px){
+  .hero{grid-template-columns:1fr;padding-top:14px}
+  .preview{min-height:0;order:2}
+  .map-grid,.detail{grid-template-columns:1fr}
+  .phases{grid-template-columns:1fr}
+  .week-grid{grid-template-columns:repeat(2,1fr)}
+  .day:last-child{grid-column:span 2}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  .cards{grid-template-columns:1fr}
+  .scores{grid-template-columns:1fr}
+  .result-head{grid-template-columns:1fr}
+  .fit-badge{justify-self:start;display:flex;align-items:center;gap:16px;text-align:left;padding:14px 22px}
+  .fit-badge .n{font-size:2.4rem}
+  .facts{grid-template-columns:1fr 1fr}
+  .wizard{padding:20px 16px}
+  .preview{padding:22px 18px}
+  .jarrow{padding:0 4px}
+  .jstop{font-size:.82rem;padding:7px 12px 7px 8px}
+  .actions .btn{flex:1 1 100%}
+}
+/* ============ THE SURVEY CHART ============
+   Art direction via OpenRouter (Claude Sonnet): the page is a sheet
+   from a money atlas. Mineral paper, indigo ink, violet territory,
+   orange only for you / your route / go, cyan survey lines on dark.
+   Contour lines, graticule, neatlines, square waypoints, hard shadows. */
+:root{
+  --bg:#e9e8f2;--surface:#fbfbff;--surface2:#f0eff8;--ink:#140c2e;--muted:#565074;--line:#c9c5de;
+  --violet:#5b21d6;--violet-deep:#3d0f96;--cyan:#0e93ad;--cyan-bright:#22d3ee;
+  --orange:#e85d0c;--orange-bright:#ff6a13;--panel:#110a2a;--panel2:#1b123d;--panel-ink:#f1efff;
+  --panel-muted:#a7a0cc;--good:#059669;--fill:#5b21d6;--grid:rgba(20,12,46,.055);--contour:rgba(91,33,214,.16);
+  --display:'Big Shoulders Display',Impact,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;
+  --mono:'Martian Mono',ui-monospace,monospace;--shadow:8px 8px 0 rgba(20,12,46,.9);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b0719;--surface:#151028;--surface2:#1d1736;--ink:#f0eefc;--muted:#aaa4c9;--line:#342c57;
+  --violet:#a98bff;--cyan:#4fe0f2;--orange:#ff8332;--orange-bright:#ff8332;--panel:#08041a;--panel2:#130c30;
+  --fill:#6d35e8;--grid:rgba(190,175,255,.05);--contour:rgba(169,139,255,.13);--shadow:8px 8px 0 #000;
+}}
+html{background:var(--bg);overflow-x:clip}
+body{position:relative;font-family:var(--body);background:var(--bg);isolation:isolate;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  repeating-radial-gradient(ellipse 72% 54% at 88% 6%,transparent 0 38px,var(--contour) 39px 40px),
+  repeating-radial-gradient(ellipse 60% 46% at 4% 96%,transparent 0 52px,var(--contour) 53px 54px),
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/64px 64px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/64px 64px}
+::selection{background:var(--violet);color:#fff}
+.mono,.brand,.wiz-step-label,.field-label,.preview .tag,.result-head .tag,.card .tag,.study .tag,
+.score .l,.fact .l,.phase .days,.day .d,.fit-badge .l{font-family:var(--mono)}
+.wrap{max-width:1160px}
+:focus-visible{outline:3px solid var(--orange-bright);outline-offset:2px}
+
+/* masthead: atlas sheet header */
+.topbar{border-bottom:3px double var(--ink);padding:16px 0 12px;align-items:baseline}
+.brand{font:900 1.55rem/1 var(--display);text-transform:uppercase;letter-spacing:.05em}
+.brand b{color:var(--orange)}
+.byline{font:400 .7rem var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.byline strong{color:var(--ink)}
+
+/* hero */
+.hero{padding:44px 0 40px;gap:40px}
+.chart-note{display:flex;justify-content:space-between;gap:14px;font:400 .68rem var(--mono);
+  text-transform:uppercase;letter-spacing:.12em;color:var(--muted);border-bottom:1px solid var(--line);
+  padding-bottom:9px;margin-bottom:20px}
+.chart-note b{color:var(--violet);font-weight:600}
+.chart-note .pin{color:var(--orange);font-weight:600}
+h1{font:900 clamp(3.3rem,7.4vw,6.6rem)/.88 var(--display);text-transform:uppercase;letter-spacing:.002em;margin:0 0 20px}
+h1 .hl{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;text-transform:lowercase;
+  letter-spacing:-.015em;color:var(--orange);white-space:normal}
+h1 .hl::after{content:none}
+.lede{font-size:1.13rem;max-width:36rem}
+.route-chips span{font:400 .68rem var(--mono);text-transform:uppercase;letter-spacing:.06em;
+  border:1px dashed var(--muted);border-radius:4px;background:var(--surface);color:var(--muted)}
+.route-chips span.on{border:1px solid var(--violet);background:var(--violet);color:#fff;font-weight:600}
+
+/* wizard: printed chart sheet */
+.wizard{position:relative;background:var(--surface);border:1.5px solid var(--ink);border-radius:6px;
+  outline:1px solid var(--ink);outline-offset:5px;box-shadow:11px 11px 0 5px var(--fill);margin:26px 6px 6px 0}
+.wizard::before,.wizard::after{content:"";position:absolute;width:18px;height:18px;pointer-events:none;border:0 solid var(--violet)}
+.wizard::before{top:7px;left:7px;border-width:2px 0 0 2px}
+.wizard::after{right:7px;bottom:7px;border-width:0 2px 2px 0}
+.wiz-step-label{font-size:.68rem;font-weight:600;color:var(--violet)}
+.dots{gap:7px}
+.dots i{width:11px;height:11px;border-radius:1px;border:1.5px solid var(--ink);background:transparent}
+.dots i.on{background:var(--orange-bright);border-color:var(--orange-bright)}
+.wizard h2{font:800 clamp(2.1rem,4.4vw,3.1rem)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em;margin:10px 0 6px}
+.wiz-sub{font-size:.96rem}
+.field-label{font-size:.66rem;font-weight:400;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.field-label::before{content:"⌖ ";color:var(--violet)}
+.pill{border:1.5px solid var(--line);background:var(--surface);border-radius:5px;
+  box-shadow:2px 2px 0 var(--line);transition:transform .12s,box-shadow .12s,border-color .12s}
+.pill:hover{border-color:var(--violet)}
+.pill[aria-pressed="true"]{background:var(--fill);border-color:var(--fill);color:#fff;
+  box-shadow:none;transform:translate(2px,2px);animation:stamp .25s ease-out}
+.pill.orange[aria-pressed="true"]{background:var(--orange-bright);border-color:var(--orange-bright);color:#1a0b00}
+.handle-row{border:1.5px solid var(--ink);border-radius:5px;background:var(--surface2);box-shadow:3px 3px 0 var(--line)}
+.handle-row:focus-within{border-color:var(--violet);box-shadow:3px 3px 0 var(--violet)}
+.handle-row .at{font-family:var(--mono);color:var(--orange)}
+.handle-row input{font-family:var(--mono);font-size:.95rem}
+.cards .pick{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;
+  box-shadow:4px 4px 0 var(--line);transition:transform .15s,box-shadow .15s,border-color .15s}
+.cards .pick:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--violet);border-color:var(--violet)}
+.cards .pick .t{font:800 1.22rem/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.cards .pick[aria-pressed="true"]{border-color:var(--orange-bright);background:var(--surface);box-shadow:4px 4px 0 var(--orange-bright)}
+.cards .pick[aria-pressed="true"]::after{top:-11px;right:-8px;width:30px;height:30px;border-radius:4px;
+  background:var(--orange-bright);color:#140c2e;font-size:1.05rem;transform:rotate(-8deg);animation:stamp .3s ease-out}
+@keyframes stamp{0%{transform:scale(1.5) rotate(-16deg);opacity:0}60%{transform:scale(.92) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+.pill[aria-pressed="true"]{animation-name:stamp-flat}
+@keyframes stamp-flat{0%{transform:translate(2px,2px) scale(1.12)}100%{transform:translate(2px,2px) scale(1)}}
+
+/* buttons: stamped plates */
+.btn{font:800 1.12rem var(--display);text-transform:uppercase;letter-spacing:.07em;border:1.5px solid var(--ink);
+  border-radius:5px;box-shadow:4px 4px 0 var(--ink);padding:13px 24px;transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(1px,1px);box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn-primary{background:var(--fill);color:#fff}
+.btn-orange{background:var(--orange-bright);color:#1a0b00}
+.btn-ghost{background:var(--surface);color:var(--ink)}
+
+/* preview: the dark chart */
+.preview{background:var(--panel);border:1.5px solid var(--ink);border-radius:8px;
+  outline:1px solid rgba(167,160,204,.55);outline-offset:-9px;box-shadow:11px 11px 0 var(--fill);
+  padding:30px;margin-right:6px}
+.preview::before{background:
+  repeating-radial-gradient(circle at 78% 22%,transparent 0 44px,rgba(34,211,238,.09) 44px 45px),
+  repeating-radial-gradient(circle at 12% 88%,transparent 0 58px,rgba(124,58,237,.16) 58px 59px),
+  linear-gradient(rgba(167,160,204,.07) 1px,transparent 1px) 0 0/44px 44px,
+  linear-gradient(90deg,rgba(167,160,204,.07) 1px,transparent 1px) 0 0/44px 44px}
+.preview::after{content:"6°31′N · 3°23′E";position:absolute;top:28px;right:30px;
+  font:400 .66rem var(--mono);letter-spacing:.1em;color:var(--panel-muted)}
+.preview .tag{color:var(--cyan-bright)}
+.preview h3{font:900 clamp(2.3rem,4.6vw,3.4rem)/.92 var(--display);text-transform:uppercase;max-width:11ch;margin:10px 0 10px}
+.preview p{font-size:.97rem}
+.node-label{font-family:var(--mono);font-size:10.5px}
+.preview-foot span{border:1px dashed rgba(167,160,204,.55);border-radius:4px;font-family:var(--mono);
+  font-size:.7rem;text-transform:uppercase;letter-spacing:.05em}
+.preview-foot b{color:#fff}
+
+/* ticker */
+.ticker{overflow:hidden;border-top:3px double var(--ink);border-bottom:1px solid var(--ink);
+  padding:10px 0;margin:6px 0 54px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ticker-track{display:flex;gap:0;width:max-content;animation:ticker 34s linear infinite}
+.ticker span{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);
+  padding-right:18px;white-space:nowrap}
+.ticker span b{color:var(--orange);font-weight:600}
+@keyframes ticker{to{transform:translateX(-50%)}}
+
+/* scanning */
+.scan{background:var(--panel);border:1.5px solid var(--ink);border-radius:8px;box-shadow:11px 11px 0 var(--fill)}
+.scan .ring{border-radius:6px;transform:rotate(45deg)}
+.scan .ring::before{border-radius:6px}
+.scan .ring span{transform:rotate(-45deg);font-family:var(--display);font-weight:900}
+.scan h3{font:900 2.2rem var(--display);text-transform:uppercase;letter-spacing:.03em}
+.scan p{font-family:var(--mono);font-size:.8rem}
+
+/* results */
+.result-head .tag{color:var(--orange)}
+.result-head h2{font:900 clamp(2.6rem,6vw,4.6rem)/.92 var(--display);text-transform:uppercase;letter-spacing:.005em}
+.fit-badge{background:var(--orange-bright);color:#1a0b00;border:1.5px solid var(--ink);border-radius:6px;
+  box-shadow:6px 6px 0 var(--ink);transform:rotate(2.5deg)}
+.fit-badge .n{font-family:var(--display);font-weight:900;color:#1a0b00}
+.fit-badge .l{color:#5c2b05}
+.jstop{border:1.5px solid var(--ink);border-radius:5px;background:var(--surface);box-shadow:3px 3px 0 var(--line)}
+.jstop i{border-radius:2px;background:var(--fill);font-family:var(--mono)}
+.jstop.last{border-color:var(--orange-bright);box-shadow:3px 3px 0 var(--orange-bright)}
+.jstop.last i{background:var(--orange-bright)}
+.jarrow{color:var(--violet)}
+.score{background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--line)}
+.score .v{font-family:var(--display);font-weight:900;font-size:2.2rem}
+.bar{height:11px;border-radius:2px;border:1px solid var(--ink);background:var(--surface2)}
+.bar i{border-radius:0;background:repeating-linear-gradient(90deg,var(--fill) 0 10px,var(--cyan-bright) 10px 20px)}
+.map-panel{background:var(--panel);border:1.5px solid var(--ink);border-radius:8px;
+  outline:1px solid rgba(167,160,204,.5);outline-offset:-9px;box-shadow:9px 9px 0 var(--fill);padding:28px}
+.map-panel h3,.rank-panel h3{font:900 1.9rem var(--display);text-transform:uppercase;letter-spacing:.02em}
+#scatter text{font-family:var(--mono)}
+.axis,.quad{font-family:var(--mono)}
+.rank-panel{background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;box-shadow:9px 9px 0 var(--line)}
+.rank-row{border:1.5px solid var(--line);border-radius:6px;background:var(--surface)}
+.rank-row:hover{border-color:var(--violet)}
+.rank-row.sel{border-color:var(--orange-bright);box-shadow:3px 3px 0 var(--orange-bright)}
+.rank-row .rk{border-radius:2px;border:1.5px solid var(--ink);font-family:var(--display);font-weight:900;font-size:1.05rem}
+.rank-row.sel .rk{background:var(--orange-bright);border-color:var(--ink)}
+.rank-row .fit{font-family:var(--mono)}
+.card{background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;box-shadow:9px 9px 0 var(--line)}
+.card h3,.study h3{font:900 clamp(2rem,4vw,2.9rem)/.95 var(--display);text-transform:uppercase}
+.fact{border:1px dashed var(--muted);border-radius:5px;background:var(--surface2)}
+.offer{background:var(--surface2);border:1.5px solid var(--violet);border-radius:6px;box-shadow:4px 4px 0 var(--violet)}
+.study{background:var(--panel);border:1.5px solid var(--ink);border-radius:8px;box-shadow:9px 9px 0 var(--orange-bright)}
+.study::before{background:repeating-radial-gradient(circle at 92% 8%,transparent 0 40px,rgba(255,106,19,.12) 40px 41px),
+  linear-gradient(rgba(167,160,204,.06) 1px,transparent 1px) 0 0/44px 44px,
+  linear-gradient(90deg,rgba(167,160,204,.06) 1px,transparent 1px) 0 0/44px 44px}
+.study li::before{content:"⌖";color:var(--orange-bright)}
+.plan-head h3{font:900 clamp(2.2rem,5vw,3.6rem)/.95 var(--display);text-transform:uppercase}
+.phase{background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;box-shadow:6px 6px 0 var(--line)}
+.phase::before{height:8px;background:repeating-linear-gradient(90deg,var(--fill) 0 14px,transparent 14px 22px)}
+.phase:nth-child(2)::before{background:repeating-linear-gradient(90deg,var(--cyan) 0 14px,transparent 14px 22px)}
+.phase:nth-child(3)::before{background:repeating-linear-gradient(90deg,var(--orange-bright) 0 14px,transparent 14px 22px)}
+.phase h4{font:900 1.7rem var(--display);text-transform:uppercase}
+.phase li::before{border-radius:1px;background:var(--orange-bright);transform:rotate(45deg)}
+.week{background:var(--panel);border:1.5px solid var(--ink);border-radius:8px;box-shadow:9px 9px 0 var(--fill)}
+.week h4{font:900 2rem var(--display);text-transform:uppercase}
+.day{background:var(--panel2);border:1px dashed rgba(167,160,204,.55);border-radius:6px}
+.day .d{color:var(--cyan-bright)}
+footer{border-top:3px double var(--ink);font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.08em}
+
+@media (max-width:920px){
+  .hero{padding-top:30px}
+  .preview{box-shadow:8px 8px 0 var(--fill)}
+  .ticker{margin-bottom:40px}
+}
+@media (max-width:600px){
+  .wrap{padding:0 18px}
+  h1{font-size:clamp(3.1rem,15vw,4.4rem)}
+  .chart-note{font-size:.6rem}
+  .wizard{box-shadow:7px 7px 0 5px var(--fill);padding:20px 16px}
+  .preview{padding:24px 20px}
+  .preview::after{top:24px;right:22px}
+  .fit-badge{transform:rotate(1.5deg)}
+  .map-panel,.card,.study,.week{box-shadow:6px 6px 0 var(--fill)}
+  .study{box-shadow:6px 6px 0 var(--orange-bright)}
+  .card{box-shadow:6px 6px 0 var(--line)}
+}
+@media (prefers-reduced-motion:reduce){
+  .ticker-track,.cards .pick[aria-pressed="true"]::after,.pill[aria-pressed="true"]{animation:none}
+  .btn,.pill,.cards .pick{transition:none}
+}
+</style>
+<meta property="og:title" content="AI Money Map"><meta property="og:description" content="Find your best route to make money with AI"><meta property="og:image" content="https://aimoneymap.netroverthq.com/og-image.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aimoneymap.netroverthq.com/og-image.jpg"><!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1857656071854220');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1857656071854220&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">AI Money <b>Map</b></div>
+    <a class="byline" href="https://netroverthq.com" target="_blank" rel="noopener">by <strong>Netrovert</strong> ↗</a>
+  </header>
+
+  <section class="hero" id="top">
+    <div>
+      <div class="chart-note"><span><b>Sheet 01</b> · Route survey</span><span class="pin">⌖ You are the pin</span></div>
+      <h1>Find your fastest route to <span class="hl">money with AI.</span></h1>
+      <p class="lede">Drop your account, pick what you actually want to make, and get a <strong>visual map of your best routes</strong>, the closest person to study in your niche, and a 90-day plan to first money.</p>
+      <div class="route-chips" id="routeChips" aria-hidden="true"></div>
+
+      <div class="wizard" id="wizard">
+        <div class="wiz-head">
+          <span class="wiz-step-label" id="stepLabel">Step 1 of 3 · Your account</span>
+          <span class="dots" id="dots"><i class="on"></i><i></i><i></i></span>
+        </div>
+
+        <div class="step-panel active" data-step="0">
+          <h2>Where do you post?</h2>
+          <p class="wiz-sub">Your strongest account. Small is fine, the map adjusts.</p>
+          <span class="field-label">Platform</span>
+          <div class="pills" id="platformPills"></div>
+          <span class="field-label">Your handle</span>
+          <div class="handle-row"><span class="at">@</span><input id="handle" type="text" placeholder="yourhandle" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Your handle"></div>
+          <span class="field-label">Followers right now</span>
+          <div class="pills" id="followerPills"></div>
+          <span class="field-label">How often do you post?</span>
+          <div class="pills" id="postingPills"></div>
+          <span class="field-label">Your niche</span>
+          <div class="pills" id="nichePills"></div>
+        </div>
+
+        <div class="step-panel" data-step="1">
+          <h2>What do you want to make?</h2>
+          <p class="wiz-sub">Pick up to 3. These bend the map toward you.</p>
+          <div class="cards" id="interestCards"></div>
+        </div>
+
+        <div class="step-panel" data-step="2">
+          <h2>What are you working with?</h2>
+          <p class="wiz-sub">Honest answers make a sharper map.</p>
+          <span class="field-label">Your strengths</span>
+          <div class="pills" id="skillPills"></div>
+          <span class="field-label">Time you can give it daily</span>
+          <div class="pills" id="timePills"></div>
+          <span class="field-label">The goal</span>
+          <div class="pills" id="goalPills"></div>
+        </div>
+
+        <p class="err" id="err" role="alert"></p>
+        <div class="wiz-nav">
+          <button class="btn btn-ghost" id="backBtn" style="display:none">Back</button>
+          <button class="btn btn-primary" id="nextBtn">Next: pick your interests</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="preview" aria-label="Preview of the money map">
+      <span class="tag">The map</span>
+      <h3>Six routes. One is yours.</h3>
+      <p>Every route plotted by speed to first money and how high it can go. Yours lights up.</p>
+      <svg viewBox="0 0 520 340" role="img" aria-label="Stylised map of six money routes">
+        <defs>
+          <linearGradient id="pg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7c3aed"/><stop offset=".6" stop-color="#22d3ee"/><stop offset="1" stop-color="#ff7a1a"/>
+          </linearGradient>
+        </defs>
+        <path d="M52 292 C150 250 190 190 268 168 S 420 96 472 62" fill="none" stroke="url(#pg)" stroke-width="3" class="dashmove" stroke-linecap="round"/>
+        <circle cx="52" cy="292" r="17" fill="#7c3aed"/>
+        <text x="52" y="297" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">YOU</text>
+        <g>
+          <circle cx="150" cy="238" r="11" fill="#22d3ee" opacity=".9"/>
+          <text class="node-label" x="150" y="266" text-anchor="middle">UGC</text>
+          <circle cx="214" cy="196" r="10" fill="#a78bfa"/>
+          <text class="node-label" x="214" y="224" text-anchor="middle">Creator programs</text>
+          <circle cx="292" cy="212" r="10" fill="#a78bfa"/>
+          <text class="node-label" x="292" y="240" text-anchor="middle">Faceless</text>
+          <circle cx="330" cy="138" r="11" fill="#22d3ee"/>
+          <text class="node-label" x="330" y="120" text-anchor="middle">Micro-drama</text>
+          <circle cx="408" cy="168" r="10" fill="#a78bfa"/>
+          <text class="node-label" x="408" y="196" text-anchor="middle">Ghostwriting</text>
+          <circle cx="118" cy="118" r="10" fill="#fbbf24"/>
+          <text class="node-label" x="118" y="100" text-anchor="middle">Digital product</text>
+          <circle cx="472" cy="62" r="26" fill="none" stroke="#ff7a1a" stroke-width="2" class="pulse"/>
+          <circle cx="472" cy="62" r="17" fill="#ff7a1a"/>
+          <text x="472" y="68" text-anchor="middle" fill="#241000" font-size="15" font-weight="800">$</text>
+          <text class="node-label hot" x="452" y="104" text-anchor="middle">First money</text>
+        </g>
+      </svg>
+      <div class="preview-foot">
+        <span><b>Route ranking</b> for your account</span>
+        <span><b>Person to study</b> in your niche</span>
+        <span><b>90-day plan</b> week by week</span>
+      </div>
+    </aside>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>Creator programs <b>◆</b></span><span>UGC retainers <b>◆</b></span><span>Micro-drama <b>◆</b></span><span>Faceless channel <b>◆</b></span><span>Ghostwriting <b>◆</b></span><span>Digital product <b>◆</b></span><span>Creator programs <b>◆</b></span><span>UGC retainers <b>◆</b></span><span>Micro-drama <b>◆</b></span><span>Faceless channel <b>◆</b></span><span>Ghostwriting <b>◆</b></span><span>Digital product <b>◆</b></span></div></div>
+
+  <section class="scan" id="scan" aria-live="polite">
+    <div class="ring"><span id="scanPct">0%</span></div>
+    <h3>Drawing your map</h3>
+    <p id="scanLine">Reading your signals…</p>
+  </section>
+
+  <main class="results" id="results" aria-live="polite">
+    <div class="result-head">
+      <div>
+        <span class="tag" id="resTag">Your map</span>
+        <h2 id="resTitle"></h2>
+        <p id="resVerdict"></p>
+      </div>
+      <div class="fit-badge">
+        <div class="n" id="fitNum">0</div>
+        <div class="l">Route fit<br>score</div>
+      </div>
+    </div>
+
+    <div class="journey" id="journey"></div>
+<section style="margin:28px 0;padding:26px;border:2px solid #111;border-radius:22px;background:#fff7ed;box-shadow:8px 8px 0 #111">
+      <p style="margin:0 0 8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7c3aed">Your map is free. Execution is the hard part.</p>
+      <h3 style="margin:0 0 10px;font-size:clamp(1.8rem,4vw,3rem);line-height:.95;text-transform:uppercase">Get the scripts, prompts and tracker to run this route</h3>
+      <p style="margin:0 0 18px;max-width:62ch">AI Money Map Playbook: 25 pages, 30 pitch scripts, 48 prompts, proof template, 30 day calendar, plus free guide to claim 30,000 CapCut credits through ADC, eligibility applies.</p>
+      <a href="https://selar.com/499tz7444z" target="_blank" rel="noopener" style="display:inline-block;background:#ff6a00;color:#111;font-weight:900;padding:16px 22px;border:2px solid #111;border-radius:14px;text-decoration:none">Get the Playbook, ₦10,000</a>
+    </section>
+    <div class="scores" id="scores"></div>
+
+    <div class="map-grid">
+      <section class="map-panel">
+        <h3>Your money map</h3>
+        <p class="sub">Right is faster money. Up is a higher ceiling. Bigger bubble, better fit for you. Tap any route.</p>
+        <svg id="scatter" viewBox="0 0 640 430" role="group" aria-label="Interactive map of money routes"></svg>
+      </section>
+      <section class="rank-panel">
+        <h3>Routes, ranked for you</h3>
+        <p class="sub">Scored on your platform, audience, interests, skills and time.</p>
+        <div id="rankList"></div>
+      </section>
+    </div>
+
+    <div class="detail">
+      <section class="card" id="routeDetail"></section>
+      <section class="study" id="studyCard"></section>
+    </div>
+
+    <div class="plan-head">
+      <div>
+        <h3 id="planTitle">Your 90-day plan</h3>
+        <p id="planSub"></p>
+      </div>
+    </div>
+    <div class="phases" id="phases"></div>
+
+    <section class="week">
+      <h4>Your first 7 days</h4>
+      <p>No planning spiral. One move a day, starting today.</p>
+      <div class="week-grid" id="weekGrid"></div>
+    </section>
+
+    
+    <div class="actions">
+      <button class="btn btn-orange" id="copyBtn">Copy my full plan</button>
+      <button class="btn btn-ghost" id="downloadBtn">Download plan (.txt)</button>
+      <button class="btn btn-ghost" id="tweakBtn">Tweak my answers</button>
+    </div>
+    <p class="note-line" id="copyNote">Built from the answers you gave. Live account scanning is the next layer. Timelines are targets to aim at, not guarantees. The work still has to be done.</p>
+  </main>
+
+  <p style="text-align:center"><a href="https://selar.com/499tz7444z" target="_blank">Playbook ₦10,000</a></p><footer>
+    <span>AI Money Map · aimoneymap.netroverthq.com</span>
+    <a href="https://netroverthq.com" target="_blank" rel="noopener">netroverthq.com ↗</a>
+  </footer>
+</div>
+
+<script>
+var PLATFORMS=["X / Twitter","Instagram","TikTok","YouTube"];
+var FOLLOWERS=[{l:"Under 500",v:0},{l:"500 to 5k",v:1},{l:"5k to 50k",v:2},{l:"50k+",v:3}];
+var POSTING=[{l:"Rarely",v:0},{l:"Weekly",v:1},{l:"Almost daily",v:2}];
+var NICHES=["AI tools","Crypto","Entertainment","Business","Education","Lifestyle","Sports & gaming","Just starting"];
+var INTERESTS=[
+ {id:"drama",t:"Micro-drama & AI series",d:"Short story episodes people binge"},
+ {id:"ugc",t:"UGC for brands",d:"You on camera, brands pay per video"},
+ {id:"ads",t:"AI video ads & films",d:"Launch films and ad creatives for companies"},
+ {id:"faceless",t:"Faceless channel",d:"No face, just formats that travel"},
+ {id:"programs",t:"Creator programs",d:"Get paid by AI tools to post about them"},
+ {id:"writing",t:"Writing & ghostwriting",d:"Threads, scripts and content for founders"},
+ {id:"reviews",t:"Tool reviews & tutorials",d:"Show people how AI tools actually work"},
+ {id:"product",t:"Community & digital product",d:"Build an audience asset you own"}
+];
+var SKILLS=["On camera","Editing","Writing","Design","Talking to brands","Building products","None yet"];
+var TIMES=[{l:"Under 1 hour",v:0},{l:"1 to 3 hours",v:1},{l:"3+ hours",v:2}];
+var GOALS=[{id:"first100",l:"First $100"},{id:"m500",l:"$500 / month"},{id:"m2500",l:"$2,500 / month"},{id:"role",l:"A full-time role"}];
+
+var ROUTES=[
+{id:"programs",name:"Creator Partner Programs",short:"Creator programs",tag:"AI tools pay creators to post. You join, post, get paid per campaign.",
+ interests:["programs","reviews"],platforms:{"X / Twitter":12,"Instagram":9,"TikTok":10,"YouTube":8},skills:["On camera","Editing","Writing"],
+ audienceNeed:1,speed:82,ceiling:62,difficulty:"Low to medium",time:"2 to 6 weeks",effort:1,goals:["first100","m500"],
+ offer:"Apply to 10 AI tool creator programs with 3 sample posts already made. Programs accept proof, not promises.",
+ price:"First test: $50 to $300 per campaign post, then stack programs.",
+ study:{name:"Netrovert",role:"@netrovertHQ · creator programs at scale",why:"Closest model if you are starting small: dozens of AI creator programs run at once, proof posted publicly, programs turned into retainers and roles.",
+  steal:["Post the result, not the process. Proof first, every time.","Run many small programs at once instead of waiting on one big brand.","Turn every campaign into a case study you pitch to the next brand."]},
+ phases:[["Build proof",["Pick 5 AI tools you actually use and post one sharp demo of each","Pin your best post and rewrite your bio around one clear promise","Make a one-page proof sheet: links, views, what you deliver"]],
+ ["Get accepted",["Apply to 10 creator programs in one week, samples attached","Post daily tool demos so programs see an active account","Reply to founders and brand accounts in your niche every day"]],
+ ["Stack and raise",["Deliver early, screenshot results, ask for the paid tier","Pitch 5 accepted programs a monthly package, not one-off posts","Use program income and proof to pitch bigger brands direct"]]],
+ week:["List 10 AI tools you use weekly","Film demo 1: one tool, one real result","Film demo 2 with a stronger first 3 seconds","Build your one-page proof sheet","Apply to your first 3 creator programs","Post a results thread from your demos","Apply to 4 more programs, samples attached"]},
+
+{id:"ugc",name:"UGC Retainers for AI Brands",short:"UGC retainers",tag:"Brands need faces that sell. You film short videos, they run them as ads and posts.",
+ interests:["ugc","ads"],platforms:{"X / Twitter":6,"Instagram":12,"TikTok":12,"YouTube":7},skills:["On camera","Editing","Talking to brands"],
+ audienceNeed:0,speed:88,ceiling:74,difficulty:"Medium",time:"1 to 4 weeks",effort:1,goals:["first100","m500","m2500"],
+ offer:"A 4-video UGC starter pack for one AI brand: hook variations, demo, objection killer, call to action.",
+ price:"First test: $150 to $400 for the pack. Retainer target after proof: 8 to 12 videos a month.",
+ study:{name:"The demo-first UGC creator",role:"Study format, not fame",why:"Your closest model is not a celebrity. It is the mid-size creator whose whole feed is product demos brands can imagine running as ads.",
+  steal:["First 3 seconds name the problem, not the product.","Show the product working on screen. Proof beats talking.","End every video with one clear next step for the viewer."]},
+ phases:[["Build the portfolio",["Film 6 spec UGC videos for real AI products you use","Cut each into a hook version and a demo version","Put them on one clean portfolio page with your rates"]],
+ ["Pitch buyers",["List 30 AI brands running ads or launching features","DM founders and marketing leads, portfolio first, short pitch","Offer the 4-video starter pack with a delivery date"]],
+ ["Turn packs into retainers",["Deliver fast, ask what performed, propose monthly volume","Raise price after the first proven result, not before","Ask every happy client for one intro to another brand"]]],
+ week:["Pick 3 AI products you can demo well","Film spec video 1: problem, demo, result","Film spec videos 2 and 3, different hooks","Build your portfolio page","List 30 AI brands that need UGC","Send 10 pitch DMs with portfolio link","Send 10 more, follow up the first batch"]},
+
+{id:"drama",name:"Micro-Drama & AI Series",short:"Micro-drama",tag:"Short story episodes with cliffhangers. The format apps like ReelShort built empires on, now makeable with AI.",
+ interests:["drama","faceless","ads"],platforms:{"X / Twitter":5,"Instagram":10,"TikTok":12,"YouTube":10},skills:["Editing","Writing","Design"],
+ audienceNeed:1,speed:52,ceiling:92,difficulty:"High",time:"6 to 12 weeks",effort:2,goals:["m500","m2500"],
+ offer:"A 10-episode vertical series with a hook in episode 1 and a cliffhanger every 60 seconds, built to sell to a drama app or grow your own channel.",
+ price:"First test: one series that holds attention. Money follows watch time, brand deals and app licensing.",
+ study:{name:"ReelShort & DramaBox format",role:"Study the format, episode by episode",why:"Nobody owns this niche yet with AI. The closest model is the format itself: betrayal, secret identity, revenge, cliffhanger. Study structure, then bring your own world.",
+  steal:["Episode 1 ends mid-crisis. Curiosity is the product.","One emotion per episode: shock, revenge, romance, justice.","Same characters, same look, every episode. Recognition compounds."]},
+ phases:[["Find your story engine",["Pick one proven trope and set it in a world you know","Write 10 episode beats, each ending on a cliffhanger","Lock character looks and voices so episodes stay consistent"]],
+ ["Ship the season",["Release 1 episode a day for 10 days, same time daily","Pin episode 1, reply to every comment asking for the next part","Track where viewers drop and fix that beat next episode"]],
+ ["Monetise the attention",["Pitch the finished season to micro-drama apps and brands","Start season 2 while season 1 still travels","Add a paid early-access or community layer for superfans"]]],
+ week:["Watch 10 top micro-drama episodes, note every cliffhanger","Pick your trope and your world","Write episode 1 to 3 beats","Lock your characters' look and voice","Produce episode 1","Post episode 1, pin it, reply to comments","Produce episode 2 while episode 1 travels"]},
+
+{id:"faceless",name:"Faceless AI Channel",short:"Faceless channel",tag:"Formats that travel without your face: stories, facts, transformations, tool demos with AI voice.",
+ interests:["faceless","drama","reviews"],platforms:{"X / Twitter":7,"Instagram":10,"TikTok":12,"YouTube":12},skills:["Editing","Writing","Design"],
+ audienceNeed:0,speed:58,ceiling:84,difficulty:"Medium",time:"4 to 10 weeks",effort:1,goals:["m500","m2500"],
+ offer:"One repeatable format posted daily until the algorithm picks a winner, then double down on that exact format.",
+ price:"First test: first 100k-view video. Money follows platform payouts, affiliates and brand slots.",
+ study:{name:"The format repeater",role:"Study channels with one format, 100+ times",why:"Faceless winners are not creative every day. They find one format that works and repeat it with new topics until it prints.",
+  steal:["Same opening line structure every video. Familiarity hooks.","New topic, same skeleton. Never reinvent the format mid-run.","Post daily for 30 days before judging the format."]},
+ phases:[["Pick one format",["Choose one format you can make in under an hour","Write 30 topic ideas in one sitting","Build a template: hook, body, payoff, loop"]],
+ ["Volume run",["Post daily for 30 days, no format changes","Study your top 3 videos: hook, length, topic","Remake winners with a new angle within 48 hours"]],
+ ["Monetise",["Add affiliate links for tools you feature","Pitch brands a slot inside your winning format","Launch a second channel cloning the format in a new niche"]]],
+ week:["Pick your one format","Write 30 topics in one sitting","Build your editing template","Make and post video 1","Post video 2, same skeleton","Post video 3, study the first numbers","Batch 4 videos for the week ahead"]},
+
+{id:"writing",name:"Content Lead & Ghostwriting",short:"Ghostwriting",tag:"Founders have money and no time to post. You become their voice and their content engine.",
+ interests:["writing","programs"],platforms:{"X / Twitter":12,"Instagram":5,"TikTok":4,"YouTube":6},skills:["Writing","Talking to brands"],
+ audienceNeed:0,speed:76,ceiling:80,difficulty:"Medium",time:"2 to 6 weeks",effort:1,goals:["m500","m2500","role"],
+ offer:"A 30-day content sprint for one founder: posts, threads and replies in their voice, tied to their product.",
+ price:"First test: $300 to $750 for the sprint. Retainer or role after proof.",
+ study:{name:"Rowan Cheung",role:"@rowancheung · AI writing that became a business",why:"Closest model for writing-led money in AI: consistent, useful AI writing built an audience, then a newsletter business on top of it.",
+  steal:["Write what builders need this week, not evergreen fluff.","One clear promise per post. Teach one thing well.","Consistency over genius. The feed rewards showing up."]},
+ phases:[["Build proof in public",["Post one sharp AI breakdown a day in your niche","Turn your best post into a thread with receipts","Collect your top 5 posts as writing samples"]],
+ ["Pitch founders",["List 30 founders posting rarely but building in public","Send a free rewrite of one of their posts, then the offer","Sell the 30-day sprint, paid upfront"]],
+ ["Become the content lead",["Report numbers weekly: views, replies, signups","Expand into launches, scripts and community posts","Raise to a monthly retainer or convert to a role"]]],
+ week:["Post breakdown 1: one AI tool, one real use","Post breakdown 2 with screenshots as proof","List 30 founders who post too rarely","Rewrite one founder post as a sample","Send 5 pitches with the sample attached","Post your best thread of the week","Send 5 more pitches, follow up batch one"]},
+
+{id:"product",name:"Community & Digital Product",short:"Digital product",tag:"The slowest start, the asset you own: a paid community, template pack or course built on your niche.",
+ interests:["product","writing","reviews"],platforms:{"X / Twitter":10,"Instagram":8,"TikTok":7,"YouTube":10},skills:["Building products","Writing","Talking to brands"],
+ audienceNeed:2,speed:38,ceiling:96,difficulty:"High",time:"8 to 16 weeks",effort:2,goals:["m2500","role"],
+ offer:"One small paid product solving one painful problem for your niche, sold to the audience you already reach.",
+ price:"First test: 10 buyers at $19 to $49. Scale price and scope after proof.",
+ study:{name:"Matt Wolfe",role:"@mreflow · AI tools audience into products",why:"Closest model for audience-to-asset in AI: teach tools consistently, then sell deeper help to the people already watching.",
+  steal:["Teach free in public, sell the shortcut and the system.","Build the product from questions your audience already asks.","Launch to a waitlist, not to silence."]},
+ phases:[["Find the painful problem",["Ask your audience one question and read every reply","List the 5 problems people repeat most","Pre-sell the fix before building the full thing"]],
+ ["Build small, launch fast",["Build the minimum version in 2 weeks","Launch to your waitlist with a founding price","Collect testimonials from the first 10 buyers"]],
+ ["Grow the asset",["Post free value weekly that points at the product","Add a community layer for buyers","Raise price as proof and content grow"]]],
+ week:["Post one question your niche argues about","Read replies, list repeated problems","Pick the one problem you can solve","Write the product outline on one page","Post the waitlist and invite signups","Talk to 5 interested people directly","Pre-sell founding spots before building"]}
+];
+
+var state={platform:"X / Twitter",followers:1,posting:1,niche:"AI tools",interests:[],skills:[],time:1,goal:"m500"};
+var step=0,ranked=[],selected=null;
+
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pillGroup(id,items,get,set,multi){
+  var box=el(id);box.innerHTML="";
+  items.forEach(function(it){
+    var val=typeof it==="object"?(it.v!==undefined?it.v:it.id||it.l):it;
+    var label=typeof it==="object"?it.l:it;
+    var b=document.createElement("button");b.type="button";b.className="pill";b.textContent=label;
+    b.setAttribute("aria-pressed",multi?(get().indexOf(val)>-1):(get()===val));
+    b.onclick=function(){set(val);refreshPills();};
+    box.appendChild(b);
+  });
+}
+function refreshPills(){
+  pillGroup("platformPills",PLATFORMS,function(){return state.platform},function(v){state.platform=v});
+  pillGroup("followerPills",FOLLOWERS,function(){return state.followers},function(v){state.followers=v});
+  pillGroup("postingPills",POSTING,function(){return state.posting},function(v){state.posting=v});
+  pillGroup("nichePills",NICHES,function(){return state.niche},function(v){state.niche=v});
+  pillGroup("skillPills",SKILLS,function(){return state.skills},function(v){
+    var i=state.skills.indexOf(v);
+    if(v==="None yet"){state.skills=i>-1?[]:["None yet"];return}
+    state.skills=state.skills.filter(function(s){return s!=="None yet"});
+    if(i>-1)state.skills.splice(state.skills.indexOf(v),1);else state.skills.push(v);
+  },true);
+  pillGroup("timePills",TIMES,function(){return state.time},function(v){state.time=v});
+  pillGroup("goalPills",GOALS,function(){return state.goal},function(v){state.goal=v});
+  renderInterests();renderChips();
+}
+function renderInterests(){
+  var box=el("interestCards");box.innerHTML="";
+  INTERESTS.forEach(function(it){
+    var b=document.createElement("button");b.type="button";b.className="pick";
+    b.setAttribute("aria-pressed",state.interests.indexOf(it.id)>-1);
+    b.innerHTML='<span class="t">'+esc(it.t)+'</span><span class="d">'+esc(it.d)+'</span>';
+    b.onclick=function(){
+      var i=state.interests.indexOf(it.id);
+      if(i>-1)state.interests.splice(i,1);
+      else{if(state.interests.length>=3){el("err").textContent="Three max. Pick the ones you would actually do weekly.";return}state.interests.push(it.id)}
+      el("err").textContent="";refreshPills();
+    };
+    box.appendChild(b);
+  });
+}
+function renderChips(){
+  var box=el("routeChips");box.innerHTML="";
+  ROUTES.forEach(function(r){
+    var s=document.createElement("span");s.textContent=r.short;
+    if(r.interests.some(function(i){return state.interests.indexOf(i)>-1}))s.className="on";
+    box.appendChild(s);
+  });
+}
+var STEP_LABELS=["Step 1 of 3 · Your account","Step 2 of 3 · Your interests","Step 3 of 3 · Your assets"];
+var NEXT_LABELS=["Next: pick your interests","Next: your assets","Draw my map"];
+function showStep(n){
+  step=n;
+  document.querySelectorAll(".step-panel").forEach(function(p){p.classList.toggle("active",+p.dataset.step===n)});
+  document.querySelectorAll("#dots i").forEach(function(d,i){d.classList.toggle("on",i<=n)});
+  el("stepLabel").textContent=STEP_LABELS[n];
+  el("nextBtn").textContent=NEXT_LABELS[n];
+  el("nextBtn").className="btn "+(n===2?"btn-orange":"btn-primary");
+  el("backBtn").style.display=n===0?"none":"";
+  el("err").textContent="";
+}
+el("backBtn").onclick=function(){if(step>0)showStep(step-1)};
+el("nextBtn").onclick=function(){
+  if(step===1&&state.interests.length===0){el("err").textContent="Pick at least one. The map needs a direction.";return}
+  if(step<2){showStep(step+1);return}
+  generate();
+};
+
+function scoreRoute(r){
+  var s=36;
+  r.interests.forEach(function(i,idx){if(state.interests.indexOf(i)>-1)s+=idx===0?26:12});
+  s+=r.platforms[state.platform]||5;
+  var audGap=state.followers-r.audienceNeed;
+  s+=audGap>=0?8:audGap*7;
+  var skillHits=r.skills.filter(function(k){return state.skills.indexOf(k)>-1}).length;
+  s+=Math.min(skillHits*5,14);
+  if(state.skills.indexOf("None yet")>-1&&r.difficulty==="High")s-=6;
+  if(r.effort>state.time+0)s-=(r.effort-state.time)*5;
+  if(r.goals.indexOf(state.goal)>-1)s+=7;
+  s+=state.posting*2;
+  return Math.max(41,Math.min(97,Math.round(s)));
+}
+function handleName(){
+  var h=el("handle").value.trim().replace(/^@+/,"").replace(/\s+/g,"");
+  return h||"you";
+}
+function generate(){
+  el("results").classList.remove("show");
+  var scan=el("scan");scan.classList.add("show");
+  scan.scrollIntoView({behavior:"smooth",block:"center"});
+  var lines=["Reading your "+state.platform+" signals…","Weighing audience against each route…","Matching your interests to buyers…","Plotting speed against ceiling…","Finding the closest person to study…"];
+  var pct=0,i=0;
+  el("scanLine").textContent=lines[0];
+  var iv=setInterval(function(){
+    pct=Math.min(100,pct+Math.ceil(Math.random()*9)+4);
+    el("scanPct").textContent=pct+"%";
+    var li=Math.min(lines.length-1,Math.floor(pct/24));
+    if(li!==i){i=li;el("scanLine").textContent=lines[i]}
+    if(pct>=100){clearInterval(iv);setTimeout(function(){scan.classList.remove("show");renderResults()},350)}
+  },130);
+}
+function renderResults(){
+  if(window.fbq&&!window.__ammLeadFired){window.__ammLeadFired=true;fbq('track','Lead',{content_name:'AI Money Map completed'});}
+  ranked=ROUTES.map(function(r){return{route:r,fit:scoreRoute(r)}}).sort(function(a,b){return b.fit-a.fit});
+  selected=ranked[0].route.id;
+  var top=ranked[0],h=handleName();
+  el("resTag").textContent="@"+h+" · "+state.platform+" · "+state.niche;
+  el("resTitle").textContent="Your #1 route: "+top.route.name;
+  var goalLabel=GOALS.filter(function(g){return g.id===state.goal})[0].l;
+  el("resVerdict").textContent=top.route.tag+" For your goal ("+goalLabel.toLowerCase()+"), this is the shortest honest path from where your account stands today. First money target: "+top.route.time.toLowerCase()+".";
+  el("fitNum").textContent=top.fit;
+  el("journey").innerHTML=["You today","Proof","Distribution","First offer","First money"].map(function(s,i,arr){
+    return '<span class="jstop'+(i===arr.length-1?" last":"")+'"><i>'+(i+1)+'</i>'+s+'</span>'+(i<arr.length-1?'<span class="jarrow">→</span>':"");
+  }).join("");
+  var aud=[26,48,72,92][state.followers];
+  var proof=Math.min(95,30+state.posting*16+(state.skills.indexOf("None yet")>-1?0:state.skills.length*7));
+  var speed=top.route.speed;
+  var scores=[
+   {l:"Audience leverage",v:aud,note:["Small account. Routes that need no audience rank higher for you.","Enough audience to get accepted and noticed. Proof matters more now.","Real leverage. Brands and programs will take you seriously.","Serious asset. Almost every route is open to you."][state.followers]},
+   {l:"Proof readiness",v:proof,note:state.posting===2?"You post often. That consistency is proof buyers can see.":state.posting===1?"You post, but not enough to look inevitable yet. Volume is the fix.":"Low posting is your bottleneck. The plan fixes this first."},
+   {l:"Speed to first money",v:speed,note:"On your #1 route, first money is a "+top.route.time.toLowerCase()+" target if you ship daily."}
+  ];
+  el("scores").innerHTML=scores.map(function(s){
+    return '<div class="score"><div class="l">'+s.l+'</div><div class="v">'+s.v+'<span style="font-size:.95rem;color:var(--muted)"> / 100</span></div><div class="bar"><i data-w="'+s.v+'"></i></div><div class="note">'+esc(s.note)+'</div></div>';
+  }).join("");
+  renderScatter();renderRank();renderDetail();
+  el("results").classList.add("show");
+  requestAnimationFrame(function(){document.querySelectorAll(".bar i").forEach(function(b){b.style.width=b.dataset.w+"%"})});
+  el("results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderScatter(){
+  var W=640,H=430,padL=56,padR=30,padT=34,padB=52;
+  var x=function(v){return padL+(v/100)*(W-padL-padR)};
+  var y=function(v){return H-padB-(v/100)*(H-padT-padB)};
+  var colors={programs:"#22d3ee",ugc:"#ff7a1a",drama:"#f472b6",faceless:"#a78bfa",writing:"#34d399",product:"#fbbf24"};
+  var s="";
+  s+='<line x1="'+x(50)+'" y1="'+padT+'" x2="'+x(50)+'" y2="'+(H-padB)+'" stroke="rgba(183,168,221,.18)" stroke-dasharray="4 6"/>';
+  s+='<line x1="'+padL+'" y1="'+y(50)+'" x2="'+(W-padR)+'" y2="'+y(50)+'" stroke="rgba(183,168,221,.18)" stroke-dasharray="4 6"/>';
+  s+='<text class="quad" x="'+(x(50)+12)+'" y="'+(padT+14)+'">QUICK + BIG</text>';
+  s+='<text class="quad" x="'+(padL+4)+'" y="'+(padT+14)+'">SLOW EMPIRE</text>';
+  s+='<text class="quad" x="'+(x(50)+12)+'" y="'+(H-padB-10)+'">QUICK CASH</text>';
+  s+='<line x1="'+padL+'" y1="'+(H-padB)+'" x2="'+(W-padR)+'" y2="'+(H-padB)+'" stroke="rgba(183,168,221,.4)"/>';
+  s+='<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+(H-padB)+'" stroke="rgba(183,168,221,.4)"/>';
+  s+='<text class="axis" x="'+(W-padR)+'" y="'+(H-18)+'" text-anchor="end">FASTER FIRST MONEY →</text>';
+  s+='<text class="axis" transform="rotate(-90 18 '+(H/2)+')" x="18" y="'+(H/2)+'" text-anchor="middle">HIGHER CEILING →</text>';
+  var topId=ranked[0].route.id;
+  var top=ranked[0].route;
+  s+='<path d="M'+x(6)+' '+y(8)+' Q '+x(top.speed*0.55)+' '+y(top.ceiling*0.35)+' '+x(top.speed)+' '+y(top.ceiling)+'" fill="none" stroke="url(#pg2)" stroke-width="2.5" class="dashmove" stroke-linecap="round"/>';
+  s+='<defs><linearGradient id="pg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs>';
+  s+='<circle cx="'+x(6)+'" cy="'+y(8)+'" r="13" fill="#7c3aed"/><text x="'+x(6)+'" y="'+(y(8)+4)+'" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">YOU</text>';
+  ranked.forEach(function(item){
+    var r=item.route,cx=x(r.speed),cy=y(r.ceiling),rad=13+(item.fit-40)/57*17;
+    var sel=r.id===selected;
+    s+='<g class="bubble'+(sel?" sel":"")+'" data-id="'+r.id+'" tabindex="0" role="button" aria-label="'+esc(r.name)+', fit '+item.fit+'">';
+    if(r.id===topId)s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(rad+9)+'" fill="none" stroke="#ff7a1a" stroke-width="2" class="pulse"/>';
+    s+='<circle class="core" cx="'+cx+'" cy="'+cy+'" r="'+rad+'" fill="'+colors[r.id]+'" fill-opacity="'+(sel?0.95:0.72)+'" stroke="'+(sel?"#fff":"rgba(255,255,255,.25)")+'" stroke-width="'+(sel?2.5:1)+'"/>';
+    s+='<text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" fill="#160b2e" font-size="14" font-weight="800">'+item.fit+'</text>';
+    var ly=cy-rad-9;if(ly<padT+8)ly=cy+rad+18;
+    s+='<text x="'+cx+'" y="'+ly+'" text-anchor="middle" fill="'+(sel?"#ffffff":"#cfc2f2")+'" font-size="12.5" font-weight="'+(sel?700:500)+'">'+esc(r.short)+'</text>';
+    s+='</g>';
+  });
+  el("scatter").innerHTML=s;
+  document.querySelectorAll(".bubble").forEach(function(b){
+    var pick=function(){selectRoute(b.dataset.id)};
+    b.addEventListener("click",pick);
+    b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
+  });
+}
+function renderRank(){
+  el("rankList").innerHTML=ranked.map(function(item,i){
+    var r=item.route;
+    return '<button type="button" class="rank-row'+(r.id===selected?" sel":"")+'" data-id="'+r.id+'"><span class="rk">'+(i+1)+'</span><span class="nm"><b>'+esc(r.name)+'</b><span>First money: '+esc(r.time.toLowerCase())+' · '+esc(r.difficulty)+'</span></span><span class="fit">'+item.fit+'</span></button>';
+  }).join("");
+  document.querySelectorAll(".rank-row").forEach(function(b){b.onclick=function(){selectRoute(b.dataset.id)}});
+}
+function selectRoute(id){selected=id;renderScatter();renderRank();renderDetail()}
+function currentItem(){return ranked.filter(function(i){return i.route.id===selected})[0]}
+function renderDetail(){
+  var item=currentItem(),r=item.route,rank=ranked.indexOf(item)+1;
+  el("routeDetail").innerHTML=
+   '<span class="tag">Route #'+rank+' · Fit '+item.fit+'</span><h3>'+esc(r.name)+'</h3><p>'+esc(r.tag)+'</p>'+
+   '<div class="facts"><div class="fact"><div class="l">First money</div><div class="v">'+esc(r.time)+'</div></div>'+
+   '<div class="fact"><div class="l">Difficulty</div><div class="v">'+esc(r.difficulty)+'</div></div>'+
+   '<div class="fact"><div class="l">Ceiling</div><div class="v">'+(r.ceiling>88?"Very high":r.ceiling>74?"High":"Solid")+'</div></div></div>'+
+   '<div class="offer"><b>Your first offer</b><span>'+esc(r.offer)+'</span><br><br><b>Price test</b><span>'+esc(r.price)+'</span></div>';
+  el("studyCard").innerHTML=
+   '<span class="tag">Closest person to study</span><h3>'+esc(r.study.name)+'</h3><div class="role">'+esc(r.study.role)+'</div>'+
+   '<p>'+esc(r.study.why)+'</p><ul>'+r.study.steal.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+'</ul>';
+  el("planTitle").textContent="Your 90-day plan: "+r.short;
+  el("planSub").textContent="Built for @"+handleName()+" on "+state.platform+", "+state.niche.toLowerCase()+" niche. Three phases, one direction.";
+  el("phases").innerHTML=r.phases.map(function(p,i){
+    return '<section class="phase"><div class="days">Days '+(i*30+1)+' to '+((i+1)*30)+' · Phase '+(i+1)+'</div><h4>'+esc(p[0])+'</h4><ul>'+p[1].map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ul></section>';
+  }).join("");
+  el("weekGrid").innerHTML=r.week.map(function(d,i){
+    return '<div class="day"><span class="d">Day '+(i+1)+'</span>'+esc(d)+'</div>';
+  }).join("");
+}
+function planText(){
+  var item=currentItem(),r=item.route;
+  var lines=["AI MONEY MAP for @"+handleName()+" ("+state.platform+", "+state.niche+")","",
+   "#1 ROUTE: "+ranked[0].route.name+" (fit "+ranked[0].fit+")",
+   "SELECTED ROUTE: "+r.name+" (fit "+item.fit+")",
+   "First money target: "+r.time+" · Difficulty: "+r.difficulty,"",
+   "FIRST OFFER: "+r.offer,"PRICE TEST: "+r.price,"",
+   "PERSON TO STUDY: "+r.study.name+" ("+r.study.role+")"];
+  r.study.steal.forEach(function(s){lines.push("- "+s)});
+  lines.push("","ALL ROUTES RANKED:");
+  ranked.forEach(function(it,i){lines.push((i+1)+". "+it.route.name+" · fit "+it.fit+" · first money "+it.route.time.toLowerCase())});
+  lines.push("","90-DAY PLAN");
+  r.phases.forEach(function(p,i){
+    lines.push("","Phase "+(i+1)+" (Days "+(i*30+1)+"-"+((i+1)*30)+"): "+p[0]);
+    p[1].forEach(function(x){lines.push("- "+x)});
+  });
+  lines.push("","FIRST 7 DAYS");
+  r.week.forEach(function(d,i){lines.push("Day "+(i+1)+": "+d)});
+  lines.push("","aimoneymap.netroverthq.com · by Netrovert");
+  return lines.join("\n");
+}
+el("copyBtn").onclick=function(){
+  var txt=planText();
+  function done(){el("copyNote").textContent="Plan copied. Paste it into your notes and start Day 1 today."}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}
+  else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}catch(e){el("copyNote").textContent="Copy did not work here. Use the download button instead."}
+    document.body.removeChild(ta);
+  }
+};
+el("downloadBtn").onclick=function(){
+  var blob=new Blob([planText()],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="ai-money-map-"+handleName()+".txt";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+};
+el("tweakBtn").onclick=function(){el("wizard").scrollIntoView({behavior:"smooth",block:"center"})};
+
+refreshPills();showStep(0);
+</script>
+</body>
+</html>
