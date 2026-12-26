@@ -11,3 +11,4 @@ directory = "./"
 [[routes]]
 pattern = "aimoneymap.netroverthq.com"
 custom_domain = true
+# Workers Builds
